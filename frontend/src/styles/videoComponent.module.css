@@ -1,0 +1,943 @@
+/* ==========================================================================
+   Meetora - Modern Video Meeting UI (Zoom / Google Meet Style)
+   ========================================================================== */
+
+/* Main Container */
+.meetVideoContainer {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  min-height: 480px;
+  background: #090d16;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   Top Meeting Header
+   -------------------------------------------------------------------------- */
+.meetingHeader {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: rgba(13, 18, 30, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  z-index: 20;
+}
+
+.meetingBranding {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logoDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.6);
+  animation: pulseDot 2s infinite ease-in-out;
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.75;
+  }
+}
+
+.meetingLogoText {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.meetingInfoBadge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.participantCountText {
+  font-size: 12px;
+  font-weight: 500;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   Main Stage Layout
+   -------------------------------------------------------------------------- */
+.mainLayout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.videoSection {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px 92px 20px; /* Ample bottom padding so toolbar never overlaps video tiles */
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Video Grid Wrapper */
+.videoGridContainer {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.videoGrid {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Grid Layouts for Different Participant Counts (Zoom-Style Responsive Grid)
+   -------------------------------------------------------------------------- */
+
+/* 1 Participant (Single User in Room) */
+.count_1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.count_1 .videoCard {
+  width: 100%;
+  max-width: 960px;
+  max-height: min(78vh, 600px);
+  aspect-ratio: 16 / 9;
+}
+
+/* 2 Participants (Large balanced side-by-side frames)
+   Equal-sized grid tracks with balanced proportion, local preview slightly larger */
+.count_2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr;
+  gap: 16px;
+  width: 100%;
+  max-width: 1440px;
+  height: 100%;
+  max-height: min(80vh, 620px);
+  align-items: center;
+  justify-items: center;
+}
+
+.count_2 .videoCard {
+  width: 100%;
+  height: 100%;
+  max-height: calc(100vh - 170px);
+  aspect-ratio: 16 / 9;
+}
+
+/* 3 Participants (Equally sized cards, clean 2x2 grid with card 3 centered) */
+.count_3 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 1260px;
+  height: 100%;
+  max-height: min(82vh, 640px);
+  align-items: center;
+  justify-items: center;
+}
+
+.count_3 .videoCard {
+  width: 100%;
+  height: 100%;
+  max-height: calc(50vh - 85px);
+  aspect-ratio: 16 / 9;
+}
+
+.count_3 .videoCard:nth-child(3) {
+  grid-column: 1 / -1;
+  width: calc(50% - 7px);
+  justify-self: center;
+}
+
+/* 4 Participants (Equally sized 2x2 grid, balanced spacing) */
+.count_4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 1260px;
+  height: 100%;
+  max-height: min(82vh, 640px);
+  align-items: center;
+  justify-items: center;
+}
+
+.count_4 .videoCard {
+  width: 100%;
+  height: 100%;
+  max-height: calc(50vh - 85px);
+  aspect-ratio: 16 / 9;
+}
+
+/* 5 Participants (Clean 6-column grid: 3 cards top, 2 cards centered bottom) */
+.count_5 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 1380px;
+  height: 100%;
+  max-height: min(82vh, 640px);
+  align-items: center;
+  justify-items: center;
+}
+
+.count_5 .videoCard {
+  width: 100%;
+  height: 100%;
+  max-height: calc(50vh - 85px);
+  aspect-ratio: 16 / 9;
+}
+
+.count_5 .videoCard:nth-child(1) {
+  grid-column: 1 / span 2;
+}
+
+.count_5 .videoCard:nth-child(2) {
+  grid-column: 3 / span 2;
+}
+
+.count_5 .videoCard:nth-child(3) {
+  grid-column: 5 / span 2;
+}
+
+.count_5 .videoCard:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+.count_5 .videoCard:nth-child(5) {
+  grid-column: 4 / span 2;
+}
+
+/* 6 Participants (Clean 3x2 grid, equally sized cards) */
+.count_6 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 1380px;
+  height: 100%;
+  max-height: min(82vh, 640px);
+  align-items: center;
+  justify-items: center;
+}
+
+.count_6 .videoCard {
+  width: 100%;
+  height: 100%;
+  max-height: calc(50vh - 85px);
+  aspect-ratio: 16 / 9;
+}
+
+/* 7+ Participants (Dynamic responsive auto-adjusting grid) */
+.count_many {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 1440px;
+  height: 100%;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+  align-content: center;
+  padding: 6px;
+}
+
+.count_many .videoCard {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 150px;
+}
+
+/* Custom Sleek Scrollbar for Many Participants */
+.count_many::-webkit-scrollbar {
+  width: 6px;
+}
+
+.count_many::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+}
+
+.count_many::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.count_many::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   Modern Video Card Styling
+   -------------------------------------------------------------------------- */
+.videoCard {
+  position: relative;
+  background: #131825;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.25s ease,
+              border-color 0.25s ease;
+}
+
+.videoCard:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Local User Preview: subtle enlargement, accent border & elevation */
+.localCard {
+  border-color: rgba(99, 102, 241, 0.45);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4), 0 0 16px rgba(99, 102, 241, 0.15);
+  z-index: 2;
+  transform: scale(1.025);
+}
+
+/* --------------------------------------------------------------------------
+   Camera Framing and Video Element (Improved Face Visibility & Camera Positioning)
+   -------------------------------------------------------------------------- */
+.videoElement {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%; /* Focus on upper-middle third: preserves forehead, eyes & face framing */
+  display: block;
+  background: #111622;
+  border-radius: 14px;
+  transition: opacity 0.2s ease;
+}
+
+/* Local camera preview is mirrored naturally like a mirror */
+.localVideo {
+  transform: scaleX(-1);
+}
+
+/* Avatar Overlay when Camera is Turned Off */
+.avatarOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #131825;
+  z-index: 3;
+}
+
+.avatarCircle {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 18px rgba(79, 70, 229, 0.4);
+}
+
+/* --------------------------------------------------------------------------
+   Participant Name Badge
+   Elegant, small, bottom-left, low opacity, never covers faces
+   -------------------------------------------------------------------------- */
+.participantNameBadge {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.mutedBadgeIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nameText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------------------------
+   Waiting for Participants Badge (Single User State)
+   Placed cleanly at the top-center so it never blocks the user's face
+   -------------------------------------------------------------------------- */
+.waitingOverlay {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+}
+
+.waitingDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+  animation: waitingPulse 1.5s infinite ease-in-out;
+}
+
+@keyframes waitingPulse {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Fixed Compact Bottom Toolbar (Zoom / Google Meet Style)
+   -------------------------------------------------------------------------- */
+.buttonContainers {
+  position: fixed;
+  z-index: 50;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 18px;
+  border-radius: 40px;
+  background: rgba(17, 24, 38, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+  transition: all 0.2s ease;
+}
+
+.controlBtn {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  background: #252f44 !important;
+  color: #ffffff !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.controlBtn:hover {
+  background: #37435f !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.controlBtn svg {
+  font-size: 1.45rem !important;
+  color: #ffffff !important;
+}
+
+.controlBtnActive {
+  background: #059669 !important;
+}
+
+.controlBtnActive:hover {
+  background: #047857 !important;
+}
+
+.controlBtnOff {
+  background: #dc2626 !important;
+}
+
+.controlBtnOff:hover {
+  background: #b91c1c !important;
+}
+
+.endCallBtn {
+  width: 50px !important;
+  height: 44px !important;
+  border-radius: 22px !important;
+  background: #ef4444 !important;
+  color: #ffffff !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.endCallBtn:hover {
+  background: #dc2626 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+}
+
+.endCallBtn svg {
+  font-size: 1.5rem !important;
+  color: #ffffff !important;
+}
+
+/* --------------------------------------------------------------------------
+   In-Call Chat Sidebar
+   -------------------------------------------------------------------------- */
+.chatRoom {
+  position: relative;
+  flex: 0 0 340px;
+  height: 100%;
+  background: #111726;
+  color: #ffffff;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  z-index: 40;
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.3);
+  animation: slideInChat 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideInChat {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.chatHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #161e30;
+}
+
+.chatHeader h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f1f5f9;
+  letter-spacing: 0.2px;
+}
+
+.chatCloseBtn {
+  color: #94a3b8 !important;
+  transition: color 0.2s ease !important;
+}
+
+.chatCloseBtn:hover {
+  color: #ffffff !important;
+}
+
+.chattingDisplay {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chatMessage {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #1c2538;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  overflow-wrap: anywhere;
+}
+
+.chatSender {
+  font-size: 11px;
+  font-weight: 600;
+  color: #818cf8;
+  margin: 0 0 4px 0;
+}
+
+.chatText {
+  font-size: 13px;
+  color: #e2e8f0;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.noMessages {
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  margin: auto 0;
+  padding: 0 20px;
+}
+
+.chattingArea {
+  padding: 14px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #161e30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   Meeting Lobby Styles (Preserved & Enhanced)
+   -------------------------------------------------------------------------- */
+.lobbyContainer {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background: #090d16;
+  box-sizing: border-box;
+}
+
+.lobbyCard {
+  width: min(100%, 480px);
+  padding: 32px;
+  border-radius: 20px;
+  background: #131825;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-sizing: border-box;
+}
+
+.lobbyTitle {
+  text-align: center;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin: 0;
+  background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.lobbySubtitle {
+  text-align: center;
+  font-size: 14px;
+  color: #94a3b8;
+  margin: 0 0 8px 0;
+}
+
+.lobbyPreview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #090d16;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lobbyVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transform: scaleX(-1);
+  display: block;
+}
+
+.lobbyPreviewLabel {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.lobbyInputRow {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   Connecting Overlay
+   -------------------------------------------------------------------------- */
+.connectingOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 14px;
+  background: rgba(9, 13, 22, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+}
+
+.connectingOverlay p {
+  font-size: 14px;
+  font-weight: 500;
+  color: #cbd5e1;
+  margin: 0;
+}
+
+.connectingSpinner {
+  width: 38px;
+  height: 38px;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: #6366f1;
+  border-radius: 50%;
+  animation: meetoraSpin 0.8s linear infinite;
+}
+
+@keyframes meetoraSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Media Queries for Desktop, Tablet, and Mobile
+   -------------------------------------------------------------------------- */
+
+/* Tablet & Mobile Screens (<= 768px) */
+@media (max-width: 768px) {
+  .meetingHeader {
+    padding: 10px 16px;
+  }
+
+  .videoSection {
+    padding: 10px 10px 78px 10px;
+  }
+
+  /* Toolbar on smaller screens */
+  .buttonContainers {
+    bottom: 12px;
+    gap: 8px;
+    padding: 6px 12px;
+  }
+
+  .controlBtn {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .controlBtn svg {
+    font-size: 1.3rem !important;
+  }
+
+  .endCallBtn {
+    width: 44px !important;
+    height: 40px !important;
+  }
+
+  .endCallBtn svg {
+    font-size: 1.35rem !important;
+  }
+
+  /* Chat modal on mobile screens opens as an overlay */
+  .chatRoom {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    max-width: 350px;
+    height: 100%;
+    box-shadow: -6px 0 28px rgba(0, 0, 0, 0.6);
+  }
+
+  .lobbyInputRow {
+    flex-direction: column;
+  }
+
+  /* 2 Participants on Mobile Portrait: Stack vertically so both faces are tall & clear */
+  .count_2 {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+    max-height: calc(100vh - 120px);
+  }
+
+  .count_2 .videoCard {
+    aspect-ratio: 4 / 3;
+    max-height: 100%;
+  }
+
+  /* 3 Participants on Mobile: 2 on top, 1 centered below */
+  .count_3 {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .count_3 .videoCard:nth-child(3) {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: calc(100% - 6px);
+  }
+
+  /* 4 Participants on Mobile: 2x2 grid */
+  .count_4 {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  /* 5 & 6 Participants on Mobile: 2 columns x 3 rows */
+  .count_5,
+  .count_6 {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .count_5 .videoCard:nth-child(1),
+  .count_5 .videoCard:nth-child(2),
+  .count_5 .videoCard:nth-child(3),
+  .count_5 .videoCard:nth-child(4),
+  .count_5 .videoCard:nth-child(5) {
+    grid-column: auto;
+  }
+
+  .count_5 .videoCard:nth-child(5) {
+    grid-column: 1 / -1;
+    width: calc(50% - 4px);
+    justify-self: center;
+  }
+}
+
+/* Small Mobile Screens (<= 480px) */
+@media (max-width: 480px) {
+  .meetingLogoText {
+    font-size: 14px;
+  }
+
+  .participantCountText {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+
+  .buttonContainers {
+    gap: 6px;
+    padding: 6px 10px;
+  }
+
+  .controlBtn {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .controlBtn svg {
+    font-size: 1.15rem !important;
+  }
+
+  .endCallBtn {
+    width: 40px !important;
+    height: 36px !important;
+  }
+
+  .avatarCircle {
+    width: 58px;
+    height: 58px;
+    font-size: 22px;
+  }
+}

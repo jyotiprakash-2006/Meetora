@@ -1,0 +1,137 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.landingPageContainer {
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background-image: url("/background.png");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.landingPageContainer nav {
+    width: 100%;
+    height: 65px;
+    padding: 0 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.landingPageContainer nav h2 {
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.landingPageContainer nav .navlist {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    cursor: pointer;
+}
+
+.landingPageContainer nav .navlist p {
+    color: white;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.landingMainContainer {
+    width: 100%;
+    height: calc(100vh - 65px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 25px;
+}
+
+.landingMainContainer > div:first-child {
+    width: 55%;
+}
+
+.landingMainContainer > div:first-child h1 {
+    color: white;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.landingMainContainer > div:first-child h1 span {
+    color: #ff9839 !important;
+}
+
+.landingMainContainer > div:first-child p {
+    color: white;
+    font-size: 22px;
+    margin-top: 4px;
+}
+
+.landingMainContainer > div:first-child div[role="button"] {
+    display: inline-block;
+    background: #d97500;
+    padding: 12px 11px;
+    border-radius: 12px;
+    margin-top: 18px;
+    cursor: pointer;
+}
+
+.landingMainContainer > div:first-child div[role="button"] a {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.landingMainContainer > div:last-child {
+    width: 45%;
+    height: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.landingMainContainer > div:last-child img {
+    width: 100%;
+    max-width: 470px;
+    height: 75vh;
+    object-fit: contain;
+    object-position: center;
+}
+
+@media (max-width: 768px) {
+    .landingMainContainer {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 25px;
+    }
+
+    .landingMainContainer > div:first-child,
+    .landingMainContainer > div:last-child {
+        width: 100%;
+    }
+
+    .landingMainContainer > div:first-child h1 {
+        font-size: 30px;
+        white-space: normal;
+    }
+
+    .landingMainContainer > div:last-child {
+        justify-content: center;
+    }
+
+    .landingMainContainer > div:last-child img {
+        height: 40vh;
+    }
+}
+
