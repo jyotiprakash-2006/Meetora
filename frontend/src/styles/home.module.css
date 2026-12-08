@@ -4,6 +4,7 @@
 
 .homeContainer {
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   background: #ffffff;
   color: #0f172a;
@@ -332,9 +333,10 @@
 
 .actionFooterHint {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 20px;
+  gap: 10px 20px;
   font-size: 12px;
   color: #64748b;
 }
@@ -430,6 +432,14 @@
 @media (max-width: 480px) {
   .navbar {
     padding: 12px 14px;
+  }
+
+  .brandTitle {
+    font-size: 18px;
+  }
+
+  .navActions {
+    gap: 8px;
   }
 
   .historyBtn,

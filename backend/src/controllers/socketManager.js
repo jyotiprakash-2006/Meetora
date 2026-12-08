@@ -1,21 +1,18 @@
 
 import { Server } from "socket.io";
+import { corsOriginValidator } from "../config/cors.js";
 
 let connections = {};
 let messages = {};
 let timeOnline = {};
 
 const socketRooms = {};
+const MAX_ROOM_MESSAGES = 200;
 
 const connectToSocket = (server) => {
   const io = new Server(server, {
     cors: {
-      origin: [
-        "http://localhost:5173",
-        "http://localhost:3000",
-        "http://10.193.99.171:5173",
-        "http://10.193.99.171:3000"
-      ],
+      origin: corsOriginValidator,
       methods: ["GET", "POST"],
       credentials: true
     }
@@ -78,7 +75,7 @@ const connectToSocket = (server) => {
 
     // WebRTC signaling
     socket.on("signal", (toId, message) => {
-      if (!toId || !message) return;
+      if (typeof toId !== "string" || !toId || !message) return;
 
       io.to(toId).emit("signal", socket.id, message);
     });
@@ -88,24 +85,30 @@ const connectToSocket = (server) => {
       const room = socketRooms[socket.id];
 
       if (!room || !connections[room]) return;
+      if (typeof data !== "string" || !data.trim()) return;
+
+      const safeSender = typeof sender === "string" && sender.trim() ? sender.trim() : "Participant";
 
       if (!messages[room]) {
         messages[room] = [];
       }
 
       const message = {
-        sender,
+        sender: safeSender,
         data,
         "socket-id-sender": socket.id
       };
 
       messages[room].push(message);
+      if (messages[room].length > MAX_ROOM_MESSAGES) {
+        messages[room].shift();
+      }
 
       connections[room].forEach((userId) => {
         io.to(userId).emit(
           "chat-message",
           data,
-          sender,
+          safeSender,
           socket.id
         );
       });

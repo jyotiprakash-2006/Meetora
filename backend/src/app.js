@@ -1,38 +1,39 @@
 
 import express from "express";
 import { createServer } from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
 import cors from "cors";
 
+import { corsOptions } from "./config/cors.js";
 import connectToSocket from "./controllers/socketManager.js";
 import userRoutes from "./routes/users.routes.js";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 dotenv.config();
+if (!process.env.MONGO_URI) {
+  dotenv.config({ path: path.resolve(__dirname, "../../.env") });
+}
 
 const app = express();
 const server = createServer(app);
 
 const PORT = process.env.PORT || 5000;
 
-// Allow frontend connections
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://localhost:3000",
-  "http://10.193.99.171:5173",
-  "http://10.193.99.171:3000"
-];
+app.set("trust proxy", 1);
 
-app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error("CORS: Origin not allowed"));
-    }
-  },
-  credentials: true
-}));
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
+
+app.use(cors(corsOptions));
 
 app.use(express.json({ limit: "40kb" }));
 app.use(express.urlencoded({
@@ -50,7 +51,23 @@ app.get("/home", (req, res) => {
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "Meetora backend is running"
+    message: "Meetora backend is running",
+    dbConnected: mongoose.connection.readyState === 1
+  });
+});
+
+app.use((err, req, res, next) => {
+  if (err && err.message === "CORS: Origin not allowed") {
+    return res.status(403).json({
+      success: false,
+      message: "CORS: Origin not allowed"
+    });
+  }
+
+  console.error("Unhandled Server Error:", err);
+  return res.status(500).json({
+    success: false,
+    message: "Internal server error"
   });
 });
 

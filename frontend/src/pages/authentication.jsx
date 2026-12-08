@@ -5,7 +5,11 @@ import CssBaseline from "@mui/material/CssBaseline";
 import TextField from "@mui/material/TextField";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import Visibility from "@mui/icons-material/Visibility";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import Typography from "@mui/material/Typography";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { AuthContext } from "../contexts/AuthContext";
@@ -20,6 +24,7 @@ export default function Authentication() {
   const [error, setError] = React.useState("");
   const [message, setMessage] = React.useState("");
   const [formState, setFormState] = React.useState(0);
+  const [showPassword, setShowPassword] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
@@ -64,6 +69,7 @@ export default function Authentication() {
         );
 
         setOpen(true);
+        setShowPassword(false);
         setFormState(0);
       }
     } catch (err) {
@@ -90,7 +96,7 @@ export default function Authentication() {
             xs: "1fr",
             sm: "4fr 5fr",
           },
-          minHeight: "100vh",
+          minHeight: "100dvh",
         }}
       >
         {/* Background Image */}
@@ -113,15 +119,16 @@ export default function Authentication() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            minHeight: "100vh",
+            minHeight: "100dvh",
           }}
         >
           <Box
             sx={{
               width: "100%",
               maxWidth: 450,
-              mx: 4,
-              my: 4,
+              px: { xs: 2.5, sm: 4 },
+              py: 4,
+              boxSizing: "border-box",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
@@ -159,6 +166,7 @@ export default function Authentication() {
                 variant={formState === 0 ? "contained" : "outlined"}
                 onClick={() => {
                   setFormState(0);
+                  setShowPassword(false);
                   setError("");
                 }}
                 sx={{
@@ -174,6 +182,7 @@ export default function Authentication() {
                 variant={formState === 1 ? "contained" : "outlined"}
                 onClick={() => {
                   setFormState(1);
+                  setShowPassword(false);
                   setError("");
                 }}
                 sx={{
@@ -227,10 +236,34 @@ export default function Authentication() {
                 fullWidth
                 name="password"
                 label="Password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 id="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                sx={{
+                  "& input::-ms-reveal, & input::-ms-clear": {
+                    display: "none",
+                  },
+                }}
+                slotProps={{
+                  input: {
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onMouseUp={(e) => e.preventDefault()}
+                          edge="end"
+                        >
+                          {showPassword ? <VisibilityOff /> : <Visibility />}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
               />
 
               {error && (

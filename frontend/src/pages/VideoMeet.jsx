@@ -15,8 +15,24 @@ import ChatIcon from "@mui/icons-material/Chat";
 import styles from "../styles/videoComponent.module.css";
 import server from "../environment";
 
+const iceServers = [
+  { urls: "stun:stun.l.google.com:19302" },
+  { urls: "stun:stun1.l.google.com:19302" },
+];
+
+if (import.meta.env.VITE_TURN_URL) {
+  const turnServer = { urls: import.meta.env.VITE_TURN_URL };
+  if (import.meta.env.VITE_TURN_USERNAME) {
+    turnServer.username = import.meta.env.VITE_TURN_USERNAME;
+  }
+  if (import.meta.env.VITE_TURN_CREDENTIAL) {
+    turnServer.credential = import.meta.env.VITE_TURN_CREDENTIAL;
+  }
+  iceServers.push(turnServer);
+}
+
 const peerConfigConnections = {
-  iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+  iceServers,
 };
 
 export default function VideoMeetComponent() {
@@ -84,6 +100,15 @@ export default function VideoMeetComponent() {
     let mounted = true;
 
     async function checkPermissions() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        if (mounted) {
+          setVideoAvailable(false);
+          setAudioAvailable(false);
+          setScreenAvailable(false);
+        }
+        return;
+      }
+
       try {
         const camera = await navigator.mediaDevices.getUserMedia({
           video: true,
@@ -126,6 +151,10 @@ export default function VideoMeetComponent() {
     let cancelled = false;
 
     async function startPreview() {
+      if (!navigator.mediaDevices?.getUserMedia || (!videoAvailable && !audioAvailable)) {
+        return;
+      }
+
       try {
         stream = await navigator.mediaDevices.getUserMedia({
           video: videoAvailable,
@@ -365,7 +394,7 @@ export default function VideoMeetComponent() {
 
     socket.on("connect", () => {
       socketIdRef.current = socket.id;
-      socket.emit("join-call", window.location.href);
+      socket.emit("join-call", window.location.pathname || "/");
       setConnecting(false);
     });
 
@@ -408,10 +437,15 @@ export default function VideoMeetComponent() {
     try {
       setConnecting(true);
 
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: videoAvailable,
-        audio: audioAvailable,
-      });
+      let stream = null;
+      if (navigator.mediaDevices?.getUserMedia && (videoAvailable || audioAvailable)) {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: videoAvailable,
+          audio: audioAvailable,
+        });
+      } else {
+        stream = new MediaStream();
+      }
 
       localStreamRef.current = stream;
 
@@ -422,6 +456,13 @@ export default function VideoMeetComponent() {
       stream.getAudioTracks().forEach((track) => {
         track.enabled = audio;
       });
+
+      if (!stream.getVideoTracks().length) {
+        setVideo(false);
+      }
+      if (!stream.getAudioTracks().length) {
+        setAudio(false);
+      }
 
       setAskForUsername(false);
       connectToSocketServer();
@@ -522,10 +563,14 @@ export default function VideoMeetComponent() {
     }
 
     Object.values(connections.current).forEach((peer) => {
+      peer.ontrack = null;
+      peer.onicecandidate = null;
+      peer.onconnectionstatechange = null;
       peer.close();
     });
 
     connections.current = {};
+    candidateQueues.current = {};
 
     screenStreamRef.current?.getTracks().forEach((track) => track.stop());
 
@@ -543,8 +588,14 @@ export default function VideoMeetComponent() {
       }
 
       Object.values(connections.current).forEach((peer) => {
+        peer.ontrack = null;
+        peer.onicecandidate = null;
+        peer.onconnectionstatechange = null;
         peer.close();
       });
+
+      connections.current = {};
+      candidateQueues.current = {};
 
       screenStreamRef.current?.getTracks().forEach((track) => track.stop());
 

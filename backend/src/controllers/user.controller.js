@@ -10,14 +10,20 @@ const login = async (req, res) => {
   try {
     const { username, password } = req.body;
 
-    if (!username || !password) {
+    if (
+      typeof username !== "string" ||
+      typeof password !== "string" ||
+      !username.trim() ||
+      !password
+    ) {
       return res.status(httpStatus.BAD_REQUEST).json({
         success: false,
         message: "Username and password are required"
       });
     }
 
-    const user = await User.findOne({ username });
+    const normalizedUsername = username.trim().toLowerCase();
+    const user = await User.findOne({ username: normalizedUsername });
 
     if (!user) {
       return res.status(httpStatus.UNAUTHORIZED).json({
@@ -69,14 +75,22 @@ const register = async (req, res) => {
   try {
     const { name, username, password } = req.body;
 
-    if (!name || !username || !password) {
+    if (
+      typeof name !== "string" ||
+      typeof username !== "string" ||
+      typeof password !== "string" ||
+      !name.trim() ||
+      !username.trim() ||
+      !password
+    ) {
       return res.status(httpStatus.BAD_REQUEST).json({
         success: false,
         message: "Name, username and password are required"
       });
     }
 
-    const existingUser = await User.findOne({ username });
+    const normalizedUsername = username.trim().toLowerCase();
+    const existingUser = await User.findOne({ username: normalizedUsername });
 
     if (existingUser) {
       return res.status(httpStatus.CONFLICT).json({
@@ -88,8 +102,8 @@ const register = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser = new User({
-      name,
-      username,
+      name: name.trim(),
+      username: normalizedUsername,
       password: hashedPassword
     });
 
@@ -123,13 +137,13 @@ const getUserHistory = async (req, res) => {
   try {
     const { token } = req.query;
 
-    if (!token) {
+    if (typeof token !== "string" || !token.trim()) {
       return res.status(httpStatus.BAD_REQUEST).json({
         message: "Token is required"
       });
     }
 
-    const user = await User.findOne({ token });
+    const user = await User.findOne({ token: token.trim() }).lean();
 
     if (!user) {
       return res.status(httpStatus.UNAUTHORIZED).json({
@@ -139,7 +153,9 @@ const getUserHistory = async (req, res) => {
 
     const meetings = await Meeting.find({
       user_id: user.username
-    });
+    })
+      .sort({ date: -1 })
+      .lean();
 
     return res.status(httpStatus.OK).json(meetings);
 
@@ -158,13 +174,18 @@ const addToHistory = async (req, res) => {
   try {
     const { token, meeting_code } = req.body;
 
-    if (!token || !meeting_code) {
+    if (
+      typeof token !== "string" ||
+      typeof meeting_code !== "string" ||
+      !token.trim() ||
+      !meeting_code.trim()
+    ) {
       return res.status(httpStatus.BAD_REQUEST).json({
         message: "Token and meeting code are required"
       });
     }
 
-    const user = await User.findOne({ token });
+    const user = await User.findOne({ token: token.trim() });
 
     if (!user) {
       return res.status(httpStatus.UNAUTHORIZED).json({
@@ -174,7 +195,7 @@ const addToHistory = async (req, res) => {
 
     const newMeeting = new Meeting({
       user_id: user.username,
-      meetingCode: meeting_code
+      meetingCode: meeting_code.trim()
     });
 
     await newMeeting.save();

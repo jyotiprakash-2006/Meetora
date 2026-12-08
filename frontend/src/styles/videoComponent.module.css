@@ -5,8 +5,9 @@
 /* Main Container */
 .meetVideoContainer {
   position: relative;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   min-height: 480px;
   background: #090d16;
   overflow: hidden;
@@ -465,6 +466,9 @@
   pointer-events: none;
   z-index: 5;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -676,6 +680,7 @@
    -------------------------------------------------------------------------- */
 .lobbyContainer {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -834,7 +839,7 @@
     font-size: 1.35rem !important;
   }
 
-  /* Chat modal on mobile screens opens as an overlay */
+  /* Chat modal on mobile screens opens as an overlay above bottom controls */
   .chatRoom {
     position: absolute;
     top: 0;
@@ -842,6 +847,7 @@
     width: 100%;
     max-width: 350px;
     height: 100%;
+    z-index: 60;
     box-shadow: -6px 0 28px rgba(0, 0, 0, 0.6);
   }
 
@@ -907,6 +913,22 @@
 
 /* Small Mobile Screens (<= 480px) */
 @media (max-width: 480px) {
+  .lobbyContainer {
+    padding: 16px;
+  }
+
+  .lobbyCard {
+    padding: 22px 18px;
+  }
+
+  .lobbyTitle {
+    font-size: 26px;
+  }
+
+  .chatRoom {
+    max-width: 100%;
+  }
+
   .meetingLogoText {
     font-size: 14px;
   }
