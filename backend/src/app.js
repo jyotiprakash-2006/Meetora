@@ -41,8 +41,11 @@ app.use(express.urlencoded({
   extended: true
 }));
 
-// API routes
 app.use("/api/v1/users", userRoutes);
+
+app.get("/", (req, res) => {
+  res.status(200).send("Meetora Backend is Running Successfully!");
+});
 
 app.get("/home", (req, res) => {
   res.status(200).send("Welcome to Meetora Backend");
@@ -71,7 +74,6 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start server
 const start = async () => {
   try {
     if (!process.env.MONGO_URI) {
@@ -82,11 +84,10 @@ const start = async () => {
 
     console.log("MongoDB connected successfully");
 
-    // Initialize Socket.IO
     connectToSocket(server);
 
     server.listen(PORT, "0.0.0.0", () => {
-      console.log(`Backend running on http://10.193.99.171:${PORT}`);
+      console.log(`Backend running on port ${PORT}`);
     });
 
   } catch (error) {
